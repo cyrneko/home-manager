@@ -109,6 +109,12 @@ in
       default = "";
       description = "Extra CSS for {file}`$XDG_CONFIG_HOME/gtk-4.0/gtk.css`.";
     };
+    overrideCss = mkOption {
+      type = types.bool;
+      default = false;
+      example = true;
+      description = "Whether or not to override app-provided GTK4 stylesheets with your theme";
+    };
   };
 
   config = mkIf (cfg.enable && cfg4.enable) {
@@ -133,7 +139,7 @@ in
         mkIf (cfg4.extraCss != "" || (cfg4.theme != null && cfg4.theme.package != null))
           {
             text =
-              lib.optionalString (cfg4.theme != null && cfg4.theme.package != null) ''
+              lib.optionalString (cfg4.overrideCss && cfg4.theme != null && cfg4.theme.package != null) ''
                 /**
                  * GTK 4 reads the theme configured by gtk-theme-name, but ignores it.
                  * It does however respect user CSS, so import the theme from here.
